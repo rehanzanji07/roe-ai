@@ -42,7 +42,7 @@ const MAX_DATA_BYTES = 5 * 1024 * 1024;
 
 // The server price is the one that is charged. The browser reads these from /api/config.
 const PLANS = {
-    starter: { name: "Starter", price: 499, customers: 500, employees: 200, ai: false },
+    starter: { name: "Starter", price: 199, customers: 500, employees: 200, ai: false },
     business: { name: "Business", price: 999, customers: 1000, employees: 500, ai: true },
     pro: { name: "Pro", price: 1999, customers: null, employees: null, ai: true }
 };
