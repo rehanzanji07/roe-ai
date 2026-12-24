@@ -16,6 +16,8 @@ const path = require("path");
 const crypto = require("crypto");
 const net = require("net");
 const tls = require("tls");
+const zlib = require("zlib");
+const os = require("os");
 const { DatabaseSync } = require("node:sqlite");
 
 /* ---------- Load .env ---------- */
@@ -42,11 +44,11 @@ const MAX_DATA_BYTES = 5 * 1024 * 1024;
 
 // The server price is the one that is charged. The browser reads these from /api/config.
 const PLANS = {
-    starter: { name: "Starter", price: 199, customers: 500, employees: 200, ai: false },
-    business: { name: "Business", price: 999, customers: 1000, employees: 500, ai: true },
+    starter: { name: "Starter", price: 499, customers: 200, employees: 10, ai: false },
+    business: { name: "Business", price: 999, customers: 2000, employees: 50, ai: true },
     pro: { name: "Pro", price: 1999, customers: null, employees: null, ai: true }
 };
-const TRIAL_LIMITS = { customers: 1000, employees: 500};
+const TRIAL_LIMITS = { customers: 2000, employees: 50 };
 
 function settings() {
     return {
@@ -95,6 +97,51 @@ function aiReady() {
 // Used inside emails. Set APP_URL in .env when the app is online.
 function appUrl() {
     return (process.env.APP_URL || "http://localhost:" + (process.env.PORT || 3000)).replace(/\/+$/, "");
+}
+
+// Business details shown on the Terms, Privacy, Refund and Contact pages (set them in .env).
+function legalSettings() {
+    return {
+        name: process.env.BUSINESS_NAME || "ROE AI",
+        email: process.env.SUPPORT_EMAIL || "",
+        phone: process.env.SUPPORT_PHONE || "",
+        address: process.env.BUSINESS_ADDRESS || "",
+        hours: process.env.SUPPORT_HOURS || "We reply within 2 working days.",
+        jurisdiction: process.env.JURISDICTION || "India",
+        updated: process.env.LEGAL_UPDATED || "20 December 2026"
+    };
+}
+
+function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function pricingTableHtml() {
+    const limit = (n) => (n === null ? "Unlimited" : String(n));
+    const rows = Object.keys(PLANS).map((id) => {
+        const p = PLANS[id];
+        return "<tr><td>" + escapeHtml(p.name) + "</td><td>Rs. " + p.price + " per month</td><td>" + limit(p.customers) +
+            "</td><td>" + limit(p.employees) + "</td><td>" + (p.ai ? "Yes" : "No") + "</td></tr>";
+    }).join("");
+    return "<table><thead><tr><th>Plan</th><th>Price</th><th>Customers</th><th>Employees</th><th>AI assistant</th></tr></thead><tbody>" +
+        rows + "</tbody></table>";
+}
+
+function fillLegal(html) {
+    const l = legalSettings();
+    const need = (value, name) => value || "[set " + name + " in the .env file]";
+    const values = {
+        BUSINESS_NAME: l.name,
+        SUPPORT_EMAIL: need(l.email, "SUPPORT_EMAIL"),
+        SUPPORT_PHONE: need(l.phone, "SUPPORT_PHONE"),
+        BUSINESS_ADDRESS: need(l.address, "BUSINESS_ADDRESS"),
+        SUPPORT_HOURS: l.hours,
+        JURISDICTION: l.jurisdiction,
+        UPDATED: l.updated,
+        SITE_URL: appUrl()
+    };
+    html = html.replace("{{PRICING_TABLE}}", pricingTableHtml());
+    return html.replace(/\{\{([A-Z_]+)\}\}/g, (match, key) => (key in values ? escapeHtml(values[key]) : match));
 }
 
 let keysValid = null; // null = not checked yet, true / false after a check
@@ -171,6 +218,26 @@ function db() {
             expires_at INTEGER NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS email_verifications (
+            token_hash TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            expires_at INTEGER NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS payment_archive (
+            id TEXT,
+            email TEXT,
+            business TEXT,
+            payment_id TEXT,
+            plan TEXT,
+            amount REAL,
+            method TEXT,
+            period_start TEXT,
+            period_end TEXT,
+            created_at TEXT,
+            deleted_at TEXT
+        );
+
         CREATE TABLE IF NOT EXISTS payments (
             id TEXT PRIMARY KEY,
             user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -186,6 +253,8 @@ function db() {
     `);
     const columns = _db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
     if (!columns.includes("reminder_for")) _db.exec("ALTER TABLE users ADD COLUMN reminder_for TEXT");
+    if (!columns.includes("email_verified")) _db.exec("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1");
+    if (!columns.includes("terms_accepted_at")) _db.exec("ALTER TABLE users ADD COLUMN terms_accepted_at TEXT");
     return _db;
 }
 
@@ -385,6 +454,7 @@ function publicUser(u) {
         role: u.role,
         suspended: !!u.suspended,
         mustChangePassword: !!u.must_change_password,
+        emailVerified: !!u.email_verified,
         createdAt: u.created_at,
         subscription: subscriptionOf(u)
     };
@@ -434,6 +504,36 @@ function applyPaidOrder(order, paymentId, method) {
             .run(paymentId, todayStr(), order.order_id);
         return true;
     });
+}
+
+// Deleting an account keeps a copy of its payment records (needed for accounting).
+function archiveAndDeleteUser(user) {
+    tx(() => {
+        db().prepare(
+            `INSERT INTO payment_archive (id, email, business, payment_id, plan, amount, method, period_start, period_end, created_at, deleted_at)
+             SELECT id, ?, ?, payment_id, plan, amount, method, period_start, period_end, created_at, ? FROM payments WHERE user_id = ?`
+        ).run(user.email, user.business, todayStr(), user.id);
+        db().prepare("DELETE FROM users WHERE id = ?").run(user.id);
+    });
+}
+
+function sendVerificationEmail(user) {
+    const token = crypto.randomBytes(32).toString("base64url");
+    tx(() => {
+        db().prepare("DELETE FROM email_verifications WHERE user_id = ?").run(user.id);
+        db().prepare("INSERT INTO email_verifications (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
+            .run(sha256(token), user.id, Date.now() + 24 * 3600000);
+    });
+
+    const link = appUrl() + "/#verify=" + token;
+    if (emailReady()) {
+        sendMail(user.email, "Verify your email for ROE AI",
+            "Hello " + user.name + ",\n\nPlease confirm your email address by opening this link (valid for 24 hours):\n" + link +
+            "\n\nIf you did not create this account, you can ignore this email.\n\nROE AI")
+            .catch((err) => console.error("Verification email failed for " + user.email + ": " + err.message));
+    } else {
+        console.log("Email is not set up. Verification link for " + user.email + ":\n  " + link);
+    }
 }
 
 /* ---------- Admin account ---------- */
@@ -666,6 +766,7 @@ function startCleanup() {
         try {
             db().prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
             db().prepare("DELETE FROM password_resets WHERE expires_at < ?").run(now);
+            db().prepare("DELETE FROM email_verifications WHERE expires_at < ?").run(now);
         } catch (err) { /* ignore */ }
     }, 600000).unref();
 
@@ -755,6 +856,7 @@ async function handleApi(req, res, pathname) {
             keysRejected: keysValid === false,
             keyId: settings().keyId || null,
             plans: planConfigForClient(),
+            trialLimits: TRIAL_LIMITS,
             trialDays: TRIAL_DAYS,
             emailReady: emailReady(),
             aiReady: aiReady()
@@ -768,6 +870,7 @@ async function handleApi(req, res, pathname) {
         const business = cleanText(body.business, "Business name");
         const email = cleanEmail(body.email);
         const password = cleanPassword(body.password);
+        if (body.acceptTerms !== true) throw httpError(400, "Please accept the Terms and the Privacy Policy to create an account.");
 
         if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(email)) {
             throw httpError(409, "This email is already registered. Please log in.");
@@ -780,9 +883,9 @@ async function handleApi(req, res, pathname) {
         try {
             tx(() => {
                 const result = db().prepare(
-                    `INSERT INTO users (email, name, business, password_hash, role, plan, sub_started, sub_expires, created_at)
-                     VALUES (?, ?, ?, ?, 'user', 'trial', ?, ?, ?)`
-                ).run(email, name, business, hash, today, addDays(today, TRIAL_DAYS), today);
+                    `INSERT INTO users (email, name, business, password_hash, role, plan, sub_started, sub_expires, created_at, email_verified, terms_accepted_at)
+                     VALUES (?, ?, ?, ?, 'user', 'trial', ?, ?, ?, ?, ?)`
+                ).run(email, name, business, hash, today, addDays(today, TRIAL_DAYS), today, emailReady() ? 0 : 1, new Date().toISOString());
                 userId = Number(result.lastInsertRowid);
                 db().prepare("INSERT INTO business_data (user_id, json, version, updated_at) VALUES (?, ?, 1, ?)")
                     .run(userId, JSON.stringify(emptyData()), new Date().toISOString());
@@ -794,7 +897,30 @@ async function handleApi(req, res, pathname) {
 
         const token = createSession(userId);
         const user = db().prepare("SELECT * FROM users WHERE id = ?").get(userId);
+        if (!user.email_verified) sendVerificationEmail(user);
         return sendJSON(res, 200, meResponse(user), { "Set-Cookie": sessionCookie(req, token, SESSION_DAYS * 86400) });
+    }
+
+    if (pathname === "/api/auth/verify" && method === "POST") {
+        if (rateLimited("verify:" + clientIp(req), 30, 60 * 60000)) throw httpError(429, "Too many attempts. Please try again later.");
+        const body = await readJSON(req);
+        const row = db().prepare("SELECT * FROM email_verifications WHERE token_hash = ?").get(sha256(String(body.token || "")));
+        if (!row || row.expires_at < Date.now()) {
+            throw httpError(400, "This verification link is invalid or has expired. Log in and use Resend email.");
+        }
+        tx(() => {
+            db().prepare("UPDATE users SET email_verified = 1 WHERE id = ?").run(row.user_id);
+            db().prepare("DELETE FROM email_verifications WHERE user_id = ?").run(row.user_id);
+        });
+        return sendJSON(res, 200, { ok: true });
+    }
+
+    if (pathname === "/api/me/resend-verification" && method === "POST") {
+        const user = requireUser(req);
+        if (user.email_verified) return sendJSON(res, 200, { ok: true, already: true });
+        if (rateLimited("resend:" + user.id, 3, 60 * 60000)) throw httpError(429, "Please wait before asking for another email.");
+        sendVerificationEmail(user);
+        return sendJSON(res, 200, { ok: true });
     }
 
     if (pathname === "/api/auth/login" && method === "POST") {
@@ -874,6 +1000,18 @@ async function handleApi(req, res, pathname) {
 
     if (pathname === "/api/me" && method === "GET") {
         return sendJSON(res, 200, meResponse(requireUser(req)));
+    }
+
+    if (pathname === "/api/me" && method === "DELETE") {
+        const user = requireUser(req);
+        if (user.role === "admin") throw httpError(403, "The admin account cannot be deleted here.");
+
+        const body = await readJSON(req);
+        if (!(await verifyPassword(String(body.password || ""), user.password_hash))) {
+            throw httpError(400, "Password is incorrect.");
+        }
+        archiveAndDeleteUser(user);
+        return sendJSON(res, 200, { ok: true }, { "Set-Cookie": sessionCookie(req, "", 0) });
     }
 
     if (pathname === "/api/me/profile" && method === "PUT") {
@@ -1012,6 +1150,9 @@ async function handleApi(req, res, pathname) {
         const user = requireUser(req);
         if (user.role === "admin") throw httpError(403, "Admin accounts cannot subscribe.");
         if (!isConfigured()) throw httpError(503, "Payments are not set up yet.");
+        if (emailReady() && !user.email_verified) {
+            throw httpError(403, "Please verify your email first. Use \"Resend email\" in the yellow banner.");
+        }
 
         const body = await readJSON(req);
         const plan = PLANS[body.planId];
@@ -1101,6 +1242,25 @@ async function handleApi(req, res, pathname) {
         return sendJSON(res, 200, { users, payments });
     }
 
+    if (pathname === "/api/admin/backup" && method === "GET") {
+        requireAdmin(req);
+        const tmp = path.join(os.tmpdir(), "roeai-backup-" + crypto.randomBytes(6).toString("hex") + ".db");
+        let file;
+        try {
+            db().exec("VACUUM INTO '" + tmp.replace(/'/g, "''") + "'");
+            file = fs.readFileSync(tmp);
+        } finally {
+            try { fs.unlinkSync(tmp); } catch (err) { /* already gone */ }
+        }
+        res.writeHead(200, {
+            "Content-Type": "application/octet-stream",
+            "Content-Disposition": 'attachment; filename="roeai-backup-' + todayStr() + '.db"',
+            "Cache-Control": "no-store",
+            "Content-Length": file.length
+        });
+        return res.end(file);
+    }
+
     const adminMatch = pathname.match(/^\/api\/admin\/users\/(\d+)(?:\/(extend|plan|suspend|reset-password))?$/);
     if (adminMatch) {
         requireAdmin(req);
@@ -1110,7 +1270,7 @@ async function handleApi(req, res, pathname) {
         if (!target) throw httpError(404, "Account not found.");
 
         if (!action && method === "DELETE") {
-            db().prepare("DELETE FROM users WHERE id = ?").run(id);
+            archiveAndDeleteUser(target);
             return sendJSON(res, 200, { ok: true });
         }
 
@@ -1163,8 +1323,38 @@ const MIME = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".jpg": "image/jpeg",
-    ".ico": "image/x-icon"
+    ".ico": "image/x-icon",
+    ".txt": "text/plain; charset=utf-8"
 };
+
+const LEGAL_ROUTES = {
+    "/terms": "/legal/terms.html",
+    "/privacy": "/legal/privacy.html",
+    "/refund": "/legal/refund.html",
+    "/contact": "/legal/contact.html",
+    "/about": "/legal/about.html",
+    "/pricing": "/legal/pricing.html",
+    "/shipping": "/legal/shipping.html"
+};
+const COMPRESSIBLE = new Set([".html", ".css", ".js", ".json", ".svg", ".txt"]);
+const LONG_CACHE = new Set([".png", ".ico", ".svg"]);
+const gzipCache = new Map();
+
+function notFoundPage(res) {
+    res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    res.end('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+        '<title>Page not found</title><style>body{font-family:system-ui,Arial,sans-serif;background:#f3f5f9;color:#1e2638;text-align:center;padding:12vh 6vw}' +
+        'a{color:#0a7366;margin:0 8px}h1{margin-bottom:6px}</style></head><body><h1>Page not found</h1>' +
+        '<p>This page does not exist.</p><p><a href="/">Home</a><a href="/pricing">Pricing</a><a href="/terms">Terms</a>' +
+        '<a href="/privacy">Privacy</a><a href="/contact">Contact</a></p></body></html>');
+}
+
+// If the "public" folder is missing (for example everything was uploaded to GitHub in one flat list),
+// the server still works: it serves only these known website files from the main folder.
+const FLAT_FILES = new Set(["index.html", "script.js", "style.css", "manifest.json", "favicon.svg", "robots.txt",
+    "icon-180.png", "icon-192.png", "icon-512.png", "terms.html", "privacy.html", "refund.html", "contact.html",
+    "about.html", "pricing.html", "shipping.html"]);
+const LEGAL_FILES = new Set(["terms.html", "privacy.html", "refund.html", "contact.html", "about.html", "pricing.html", "shipping.html"]);
 
 function serveStatic(req, res) {
     let pathname;
@@ -1179,27 +1369,70 @@ function serveStatic(req, res) {
         res.writeHead(400);
         return res.end("Bad request");
     }
+    const routeKey = pathname.toLowerCase().replace(/\/+$/, "").replace(/\.html$/, "");
+    if (LEGAL_ROUTES[routeKey]) pathname = LEGAL_ROUTES[routeKey];
     if (pathname.endsWith("/")) pathname += "index.html";
 
-    const filePath = path.normalize(path.join(PUBLIC_DIR, pathname));
-    if (!filePath.startsWith(PUBLIC_DIR + path.sep)) {
-        res.writeHead(403);
-        return res.end("Forbidden");
+    let filePath;
+    if (fs.existsSync(PUBLIC_DIR)) {
+        filePath = path.normalize(path.join(PUBLIC_DIR, pathname));
+        if (!filePath.startsWith(PUBLIC_DIR + path.sep)) {
+            res.writeHead(403);
+            return res.end("Forbidden");
+        }
+    } else {
+        const parts = pathname.split("/").filter(Boolean);
+        const name = parts[parts.length - 1];
+        const shapeOk = parts.length === 1 || (parts.length === 2 && parts[0] === "legal");
+        if (!name || !shapeOk || !FLAT_FILES.has(name)) {
+            return notFoundPage(res);
+        }
+        filePath = path.join(__dirname, name);
     }
 
-    fs.readFile(filePath, (err, content) => {
-        if (err) {
-            res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-            return res.end("Not found");
+    fs.stat(filePath, (statErr, stat) => {
+        if (statErr || !stat.isFile()) {
+            return notFoundPage(res);
         }
-        res.writeHead(200, {
-            "Content-Type": MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream",
-            "Cache-Control": "no-cache",
-            "X-Content-Type-Options": "nosniff",
-            "X-Frame-Options": "DENY",
-            "Referrer-Policy": "same-origin"
+
+        fs.readFile(filePath, (err, content) => {
+            if (err) {
+                return notFoundPage(res);
+            }
+
+            const ext = path.extname(filePath).toLowerCase();
+            const isLegal = ext === ".html" && (pathname.startsWith("/legal/") || LEGAL_FILES.has(path.basename(filePath)));
+            let body = isLegal ? Buffer.from(fillLegal(content.toString("utf8")), "utf8") : content;
+
+            const headers = {
+                "Content-Type": MIME[ext] || "application/octet-stream",
+                "Cache-Control": LONG_CACHE.has(ext) || pathname === "/manifest.json" ? "public, max-age=86400" : "no-cache",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+                "Referrer-Policy": "same-origin",
+                "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+            };
+            if (isSecure(req)) headers["Strict-Transport-Security"] = "max-age=31536000";
+
+            if (COMPRESSIBLE.has(ext) && /\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
+                if (isLegal) {
+                    body = zlib.gzipSync(body);
+                } else {
+                    const cached = gzipCache.get(filePath);
+                    if (cached && cached.mtime === stat.mtimeMs) body = cached.buf;
+                    else {
+                        body = zlib.gzipSync(content);
+                        gzipCache.set(filePath, { mtime: stat.mtimeMs, buf: body });
+                    }
+                }
+                headers["Content-Encoding"] = "gzip";
+                headers["Vary"] = "Accept-Encoding";
+            }
+
+            headers["Content-Length"] = body.length;
+            res.writeHead(200, headers);
+            res.end(req.method === "HEAD" ? undefined : body);
         });
-        res.end(content);
     });
 }
 
@@ -1242,6 +1475,10 @@ if (require.main === module) {
 
         createServer().listen(port, () => {
             console.log("ROE AI running at http://localhost:" + port);
+            if (!fs.existsSync(PUBLIC_DIR)) console.log("Note: no \"public\" folder found, serving the website files from the main folder.");
+            if (!process.env.SUPPORT_EMAIL || !process.env.BUSINESS_ADDRESS) {
+                console.log("Legal pages: add SUPPORT_EMAIL, SUPPORT_PHONE and BUSINESS_ADDRESS to .env (Razorpay usually checks the Contact, Terms, Privacy and Refund pages).");
+            }
             console.log("Email: " + (emailReady() ? "ready (" + smtpSettings().host + ")" : "not set up (password reset links are printed here instead)"));
             console.log("AI assistant: " + (aiReady() ? "ready (" + aiSettings().model + ")" : "not set up (the built-in simple assistant is used)"));
             checkRazorpayKeys();
