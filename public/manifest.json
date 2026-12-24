@@ -1,0 +1,14 @@
+{
+  "name": "ROE AI",
+  "short_name": "ROE AI",
+  "description": "Billing, stock, customers and finance for your business",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17203a",
+  "theme_color": "#17203a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
