@@ -464,8 +464,8 @@ const PERIOD_DAYS = 30;
 
 const PLANS = {
     starter: {
-        id: "starter", name: "Starter", price: 499,
-        customers: 200, employees: 10, ai: false, popular: false,
+        id: "starter", name: "Starter", price: 199,
+        customers: 200, employees: 100, ai: false, popular: false,
         extra: ["Sales, billing and inventory", "Monthly reports and PDF downloads"]
     },
     business: {
