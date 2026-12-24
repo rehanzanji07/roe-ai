@@ -1165,6 +1165,12 @@ const MIME = {
     ".jpg": "image/jpeg",
     ".ico": "image/x-icon"
 };
+const LEGAL_ROUTES = {
+    "/terms": "/legal/terms.html",
+    "/privacy": "/legal/privacy.html",
+    "/refund": "/legal/refund.html",
+    "/contact": "/legal/contact.html"
+};
 
 function serveStatic(req, res) {
     let pathname;
@@ -1179,7 +1185,9 @@ function serveStatic(req, res) {
         res.writeHead(400);
         return res.end("Bad request");
     }
-    if (pathname.endsWith("/")) pathname += "index.html";
+   if (LEGAL_ROUTES[pathname]) pathname = LEGAL_ROUTES[pathname];
+    
+   if (pathname.endsWith("/")) pathname += "index.html";
 
     const filePath = path.normalize(path.join(PUBLIC_DIR, pathname));
     if (!filePath.startsWith(PUBLIC_DIR + path.sep)) {
