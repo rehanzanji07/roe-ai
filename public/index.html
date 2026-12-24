@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#17203a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="ROE AI">
+    <title>ROE AI - Business Management</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon-180.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="serverWarning" class="server-warning hidden">
+        <span id="serverWarningText">Cannot reach the ROE AI server.</span>
+    </div>
+
+    <!-- ================= LANDING PAGE (ENTRANCE) ================= -->
+    <div id="landingPage" class="landing hidden">
+
+        <header class="landing-nav">
+            <h1 class="brand">ROE <span>AI</span></h1>
+            <nav>
+                <a class="nav-link" href="#features">Features</a>
+                <a class="nav-link" href="#pricing">Pricing</a>
+                <button type="button" class="ghost-btn" data-login>Log in</button>
+                <button type="button" class="primary-btn" data-signup>Start free trial</button>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <div class="hero-inner">
+                <h2>Billing, stock and customers in one workspace for your business.</h2>
+                <p>ROE AI brings sales, GST invoices, inventory, staff and finance together, with an assistant that answers from your own numbers.</p>
+                <div class="hero-actions">
+                    <button type="button" class="primary-btn" data-signup>Start 14-day free trial</button>
+                    <button type="button" class="ghost-btn" data-login>I already have an account</button>
+                </div>
+                <p class="hero-note">No card needed to start. Pick a monthly plan when you are ready.</p>
+            </div>
+        </section>
+
+        <section class="landing-section" id="features">
+            <h2>Everything your shop or office runs on</h2>
+            <p class="section-lead">Each module shares the same data, so an invoice updates stock and finance without extra typing.</p>
+
+            <div class="feature-grid">
+                <div class="feature">
+                    <h3>Customers</h3>
+                    <p>Keep contacts, company details and status in one searchable list.</p>
+                </div>
+                <div class="feature">
+                    <h3>Sales &amp; orders</h3>
+                    <p>Create orders and see which are paid and which are still pending.</p>
+                </div>
+                <div class="feature">
+                    <h3>GST billing</h3>
+                    <p>Make invoices with discount and GST, print them, and mark them paid.</p>
+                </div>
+                <div class="feature">
+                    <h3>Inventory</h3>
+                    <p>Stock drops when you bill and returns when you cancel, with low stock alerts.</p>
+                </div>
+                <div class="feature">
+                    <h3>Employees &amp; HR</h3>
+                    <p>Staff directory, daily attendance, leave records and monthly payroll.</p>
+                </div>
+                <div class="feature">
+                    <h3>Finance</h3>
+                    <p>Log income and expenses and watch your monthly profit.</p>
+                </div>
+                <div class="feature">
+                    <h3>AI assistant</h3>
+                    <p>Ask "Who is my top customer?" and get an answer from your own data.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-section alt" id="pricing">
+            <h2>Simple monthly pricing</h2>
+            <p class="section-lead">Every account starts with a 14-day free trial. Prices are per month.</p>
+            <div id="landingPlans" class="plans-grid"></div>
+        </section>
+
+        <footer class="landing-footer">© 2026 ROE AI. All rights reserved.
+            <div class="footer-links"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="/contact">Contact</a></div>
+        </footer>
+    </div>
+
+    <!-- ================= LOGIN PAGE ================= -->
+    <section id="loginPage" class="auth-page hidden">
+        <div class="auth-box">
+            <h1 class="brand">ROE <span>AI</span></h1>
+            <h2>Welcome back</h2>
+            <p class="muted">Log in to your business workspace.</p>
+
+            <form id="loginForm" novalidate>
+                <label for="loginEmail">Email address</label>
+                <input type="email" id="loginEmail" autocomplete="username" required>
+
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" minlength="6"
+                       autocomplete="current-password" required>
+
+                <p id="loginMessage" class="form-message" role="alert"></p>
+
+                <button class="primary-btn" type="submit">Log in to ROE AI</button>
+            </form>
+
+            <p class="switch-text"><a href="#" id="showForgotLink">Forgot password?</a></p>
+
+            <p class="switch-text">
+                New user?
+                <a href="#" id="showSignupLink">Create account</a>
+            </p>
+            <p class="switch-text"><a href="#" data-landing>Back to home</a></p>
+        </div>
+    </section>
+
+    <!-- ================= FORGOT PASSWORD PAGE ================= -->
+    <section id="forgotPage" class="auth-page hidden">
+        <div class="auth-box">
+            <h1 class="brand">ROE <span>AI</span></h1>
+            <h2>Forgot password</h2>
+            <p class="muted">Enter your email and we will send a link to choose a new password.</p>
+
+            <form id="forgotForm" novalidate>
+                <label for="forgotEmail">Email address</label>
+                <input type="email" id="forgotEmail" autocomplete="username" required>
+
+                <p id="forgotMessage" class="form-message" role="alert"></p>
+
+                <button class="primary-btn" type="submit">Send reset link</button>
+            </form>
+
+            <p class="switch-text"><a href="#" data-login>Back to log in</a></p>
+        </div>
+    </section>
+
+    <!-- ================= RESET PASSWORD PAGE ================= -->
+    <section id="resetPage" class="auth-page hidden">
+        <div class="auth-box">
+            <h1 class="brand">ROE <span>AI</span></h1>
+            <h2>Choose a new password</h2>
+            <p class="muted">Use at least 8 characters.</p>
+
+            <form id="resetForm" novalidate>
+                <label for="resetPassword">New password</label>
+                <input type="password" id="resetPassword" minlength="8" autocomplete="new-password" required>
+
+                <label for="resetConfirm">Confirm new password</label>
+                <input type="password" id="resetConfirm" minlength="8" autocomplete="new-password" required>
+
+                <p id="resetMessage" class="form-message" role="alert"></p>
+
+                <button class="primary-btn" type="submit">Save new password</button>
+            </form>
+
+            <p class="switch-text"><a href="#" data-login>Back to log in</a></p>
+        </div>
+    </section>
+
+    <!-- ================= SIGNUP PAGE ================= -->
+    <section id="signupPage" class="auth-page hidden">
+        <div class="auth-box">
+            <h1 class="brand">ROE <span>AI</span></h1>
+            <h2>Create account</h2>
+            <p class="muted">Set up your business workspace in a minute.</p>
+
+            <form id="signupForm" novalidate>
+                <label for="signupName">Full name</label>
+                <input type="text" id="signupName" autocomplete="name" required>
+
+                <label for="businessName">Business name</label>
+                <input type="text" id="businessName" autocomplete="organization" required>
+
+                <label for="signupEmail">Email address</label>
+                <input type="email" id="signupEmail" autocomplete="username" required>
+
+                <label for="signupPassword">Password (min. 8 characters)</label>
+                <input type="password" id="signupPassword" minlength="8"
+                       autocomplete="new-password" required>
+
+                <label class="check">
+                    <input type="checkbox" id="signupTerms">
+                    <span>I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a>
+                    and the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a></span>
+                </label>
+
+                <p id="signupMessage" class="form-message" role="alert"></p>
+
+                <button class="primary-btn" type="submit">Create account</button>
+            </form>
+
+            <p class="switch-text">
+                Already registered?
+                <a href="#" id="showLoginLink">Log in</a>
+            </p>
+            <p class="switch-text"><a href="#" data-landing>Back to home</a></p>
+        </div>
+    </section>
+
+    <!-- ================= MAIN APP ================= -->
+    <div id="dashboardPage" class="app-layout hidden">
+
+        <div class="nav-overlay" id="navOverlay"></div>
+
+        <aside class="sidebar">
+            <h2 class="brand">ROE <span>AI</span></h2>
+            <p class="menu-title">Main menu</p>
+
+            <nav id="sideNav">
+                <a href="#" data-section="dashboard">▦ Dashboard</a>
+                <a href="#" data-section="ai">✦ AI Assistant</a>
+                <a href="#" data-section="customers">♙ Customers</a>
+                <a href="#" data-section="sales">▤ Sales &amp; Orders</a>
+                <a href="#" data-section="billing">▧ Billing &amp; Invoices</a>
+                <a href="#" data-section="employees">♧ Employees &amp; HR</a>
+                <a href="#" data-section="finance">₹ Finance &amp; Expenses</a>
+                <a href="#" data-section="inventory">▣ Inventory</a>
+                <a href="#" data-section="purchases">▨ Purchases &amp; Suppliers</a>
+                <a href="#" data-section="reports">▥ Reports</a>
+                <a href="#" data-section="subscription">★ Subscription</a>
+                <a href="#" data-section="settings">⚙ Settings</a>
+            </nav>
+
+            <button class="logout-btn" id="logoutBtn" type="button">Log out</button>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+                    <div>
+                        <h2 id="pageTitle">Dashboard</h2>
+                        <p id="pageSubtitle">Manage your business workspace.</p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <span id="syncStatus" class="sync-status" data-state="saved">✓ Saved</span>
+                    <div class="user-profile">
+                        <div class="avatar" id="userAvatar">R</div>
+                        <div>
+                            <strong id="userName">User</strong>
+                            <p id="userBusiness">My Business</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="subBanner" class="banner hidden">
+                <span id="subBannerText"></span>
+                <button type="button" class="small-btn" id="subBannerBtn">View plans</button>
+            </div>
+
+            <!-- ============ DASHBOARD ============ -->
+            <section id="dashboardSection" class="content-section hidden">
+                <div class="welcome-banner">
+                    <h2>Welcome to ROE AI</h2>
+                    <p>Your business. Your control. Powered by AI.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total revenue (paid orders)</p>
+                        <h3 id="dashRevenue">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Customers</p>
+                        <h3 id="dashboardCustomerCount">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Employees</p>
+                        <h3 id="dashEmployees">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Total orders</p>
+                        <h3 id="dashOrders">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Unpaid invoices</p>
+                        <h3 id="dashUnpaid">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Low / out of stock items</p>
+                        <h3 id="dashLowStock">0</h3>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3>Income and expenses, last 6 months</h3>
+                        <div class="legend">
+                            <span><i class="dot dot-income"></i>Income</span>
+                            <span><i class="dot dot-expense"></i>Expenses</span>
+                        </div>
+                    </div>
+                    <div id="dashTrendChart" class="chart"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Recent orders</h3>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashRecentOrders"></tbody>
+                        </table>
+                    </div>
+                    <p id="dashEmpty" class="empty-message hidden">No orders yet. Create your first order in Sales &amp; Orders.</p>
+                </div>
+            </section>
+
+            <!-- ============ AI ASSISTANT ============ -->
+            <section id="aiSection" class="content-section hidden">
+                <div class="panel chat-panel">
+                    <h3>AI Business Assistant</h3>
+                    <p class="muted">Ask about your sales, customers, employees or profit. Try: "How is my business doing?"</p>
+
+                    <div id="chatBox" class="chat-box" aria-live="polite"></div>
+
+                    <div class="quick-prompts">
+                        <button type="button" class="chip" data-prompt="Business summary">Business summary</button>
+                        <button type="button" class="chip" data-prompt="Pending payments">Pending payments</button>
+                        <button type="button" class="chip" data-prompt="Top customer">Top customer</button>
+                        <button type="button" class="chip" data-prompt="Profit this month">Profit this month</button>
+                    </div>
+
+                    <form id="chatForm" class="chat-form">
+                        <input type="text" id="chatInput" placeholder="Ask your assistant..." autocomplete="off" required>
+                        <button type="submit" class="primary-btn">Send</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ============ CUSTOMERS ============ -->
+            <section id="customersSection" class="content-section hidden">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Customer Management</h2>
+                        <p>Add, edit and manage your customers.</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="addCustomerBtn">+ Add customer</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total customers</p>
+                        <h3 id="totalCustomers">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Active customers</p>
+                        <h3 id="activeCustomers">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Inactive customers</p>
+                        <h3 id="inactiveCustomers">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>New this month</p>
+                        <h3 id="newCustomers">0</h3>
+                    </div>
+                </div>
+
+                <div id="customerFormBox" class="panel form-panel hidden">
+                    <h3 id="formTitle">Add new customer</h3>
+
+                    <form id="customerForm">
+                        <input type="hidden" id="customerId">
+
+                        <div class="form-grid">
+                            <div>
+                                <label for="customerName">Customer name *</label>
+                                <input type="text" id="customerName" placeholder="Full name" required>
+                            </div>
+
+                            <div>
+                                <label for="customerEmail">Email address *</label>
+                                <input type="email" id="customerEmail" placeholder="email@example.com" required>
+                            </div>
+
+                            <div>
+                                <label for="customerPhone">Phone number *</label>
+                                <input type="tel" id="customerPhone" placeholder="Phone number" required>
+                            </div>
+
+                            <div>
+                                <label for="customerCompany">Company name</label>
+                                <input type="text" id="customerCompany" placeholder="Company name">
+                            </div>
+
+                            <div>
+                                <label for="customerGstin">GSTIN (optional)</label>
+                                <input type="text" id="customerGstin" maxlength="15" placeholder="For business customers">
+                            </div>
+
+                            <div>
+                                <label for="customerState">State</label>
+                                <select id="customerState"></select>
+                            </div>
+
+                            <div>
+                                <label for="customerType">Customer type</label>
+                                <select id="customerType">
+                                    <option value="Individual">Individual</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Enterprise">Enterprise</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="customerStatus">Status</label>
+                                <select id="customerStatus">
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </div>
+
+                            <div class="full-width">
+                                <label for="customerAddress">Address</label>
+                                <textarea id="customerAddress" placeholder="Customer address"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save customer</button>
+                            <button type="button" class="cancel-btn" id="cancelCustomerBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="table-toolbar">
+                        <input type="search" id="customerSearch" placeholder="Search name, email or phone...">
+                        <select id="statusFilter">
+                            <option value="All">All customers</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Phone</th>
+                                    <th>Company</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customerTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <p id="emptyMessage" class="empty-message hidden">
+                        No customers found. Add your first customer.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ============ SALES & ORDERS ============ -->
+            <section id="salesSection" class="content-section hidden">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Sales &amp; Orders</h2>
+                        <p>Manage your sales and customer orders.</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="addOrderBtn">+ Create order</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total orders</p>
+                        <h3 id="totalOrders">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Total sales (paid)</p>
+                        <h3 id="totalSales">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Paid orders</p>
+                        <h3 id="paidOrders">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Pending payments</p>
+                        <h3 id="pendingOrders">0</h3>
+                    </div>
+                </div>
+
+                <div id="orderFormBox" class="panel form-panel hidden">
+                    <h3 id="orderFormTitle">Create new order</h3>
+
+                    <form id="orderForm">
+                        <input type="hidden" id="orderId">
+
+                        <div class="form-grid">
+                            <div>
+                                <label for="orderCustomer">Customer *</label>
+                                <select id="orderCustomer" required>
+                                    <option value="">Select customer</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="orderProduct">Product name *</label>
+                                <input type="text" id="orderProduct" placeholder="Enter product name" required>
+                            </div>
+
+                            <div>
+                                <label for="orderQuantity">Quantity *</label>
+                                <input type="number" id="orderQuantity" min="1" step="1" value="1" required>
+                            </div>
+
+                            <div>
+                                <label for="orderPrice">Price per unit (₹) *</label>
+                                <input type="number" id="orderPrice" min="0.01" step="0.01" placeholder="Enter price" required>
+                            </div>
+
+                            <div>
+                                <label for="orderStatus">Payment status</label>
+                                <select id="orderStatus">
+                                    <option value="Pending">Pending</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="orderDate">Order date *</label>
+                                <input type="date" id="orderDate" required>
+                            </div>
+
+                            <div class="full-width">
+                                <label for="orderNotes">Order notes</label>
+                                <textarea id="orderNotes" placeholder="Additional order details"></textarea>
+                            </div>
+
+                            <div class="full-width total-preview">
+                                <span>Order total</span>
+                                <strong id="orderTotalPreview">₹0.00</strong>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save order</button>
+                            <button type="button" class="cancel-btn" id="cancelOrderBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="table-toolbar">
+                        <input type="search" id="orderSearch" placeholder="Search order, customer or product...">
+                        <select id="orderStatusFilter">
+                            <option value="All">All orders</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th>Total amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <p id="orderEmptyMessage" class="empty-message hidden">
+                        No orders found. Create your first order.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ============ EMPLOYEES & HR ============ -->
+            <section id="employeesSection" class="content-section hidden">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Employee &amp; HR Management</h2>
+                        <p>Manage your team, attendance and leave.</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="addEmployeeBtn">+ Add employee</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total employees</p>
+                        <h3 id="totalEmployees">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Present today</p>
+                        <h3 id="presentEmployees">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>On leave today</p>
+                        <h3 id="leaveEmployees">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Monthly payroll</p>
+                        <h3 id="payrollTotal">₹0</h3>
+                    </div>
+                </div>
+
+                <div id="employeeFormBox" class="panel form-panel hidden">
+                    <h3 id="employeeFormTitle">Add employee</h3>
+
+                    <form id="employeeForm">
+                        <input type="hidden" id="employeeId">
+
+                        <div class="form-grid">
+                            <div>
+                                <label for="employeeName">Employee name *</label>
+                                <input id="employeeName" placeholder="Employee name" required>
+                            </div>
+                            <div>
+                                <label for="employeeEmail">Email *</label>
+                                <input id="employeeEmail" type="email" placeholder="Email" required>
+                            </div>
+                            <div>
+                                <label for="employeePhone">Phone number</label>
+                                <input id="employeePhone" type="tel" placeholder="Phone number">
+                            </div>
+                            <div>
+                                <label for="employeeRole">Job role *</label>
+                                <input id="employeeRole" placeholder="Job role" required>
+                            </div>
+                            <div>
+                                <label for="employeeSalary">Monthly salary (₹) *</label>
+                                <input id="employeeSalary" type="number" placeholder="Monthly salary" min="0" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save employee</button>
+                            <button type="button" class="cancel-btn" id="cancelEmployeeBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h3>Employee directory</h3>
+                    <div class="table-toolbar">
+                        <input type="search" id="employeeSearch" placeholder="Search employee...">
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Salary</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTable"></tbody>
+                        </table>
+                    </div>
+                    <p id="employeeEmptyMessage" class="empty-message hidden">
+                        No employees found. Add your first employee.
+                    </p>
+                </div>
+
+                <div class="panel">
+                    <h3>Today's attendance</h3>
+                    <div id="attendanceList" class="attendance-list"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Leave management</h3>
+
+                    <form id="leaveForm">
+                        <div class="form-grid">
+                            <div>
+                                <label for="leaveEmployee">Employee *</label>
+                                <select id="leaveEmployee" required>
+                                    <option value="">Select employee</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="leaveDate">Leave date *</label>
+                                <input type="date" id="leaveDate" required>
+                            </div>
+                            <div class="full-width">
+                                <label for="leaveReason">Leave reason *</label>
+                                <input id="leaveReason" placeholder="Leave reason" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Apply leave</button>
+                        </div>
+                    </form>
+
+                    <div class="table-scroll leave-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Date</th>
+                                    <th>Reason</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveList"></tbody>
+                        </table>
+                    </div>
+                    <p id="leaveEmptyMessage" class="empty-message hidden">No leave records yet.</p>
+                </div>
+            </section>
+
+            <!-- ============ FINANCE & EXPENSES ============ -->
+            <section id="financeSection" class="content-section hidden">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Expense &amp; Finance Management</h2>
+                        <p>Track income, expenses and profit.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total income</p>
+                        <h3 id="financeIncome">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Total expenses</p>
+                        <h3 id="financeExpenses">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Net profit</p>
+                        <h3 id="financeProfit">₹0</h3>
+                    </div>
+                </div>
+
+                <div class="panel form-panel">
+                    <h3>Add income / expense</h3>
+
+                    <form id="financeForm">
+                        <div class="form-grid">
+                            <div>
+                                <label for="financeType">Type</label>
+                                <select id="financeType" required>
+                                    <option value="Income">Income</option>
+                                    <option value="Expense">Expense</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="financeTitle">Transaction title *</label>
+                                <input type="text" id="financeTitle" placeholder="Transaction title" required>
+                            </div>
+
+                            <div>
+                                <label for="financeCategory">Category *</label>
+                                <select id="financeCategory" required>
+                                    <option value="">Select category</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="Service">Service</option>
+                                    <option value="Rent">Rent</option>
+                                    <option value="Salary">Salary</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Transport">Transport</option>
+                                    <option value="Electricity">Electricity</option>
+                                    <option value="Office">Office</option>
+                                    <option value="Purchase">Purchase</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="financeAmount">Amount (₹) *</label>
+                                <input type="number" id="financeAmount" placeholder="Amount" min="0.01" step="0.01" required>
+                            </div>
+
+                            <div>
+                                <label for="financeDate">Date *</label>
+                                <input type="date" id="financeDate" required>
+                            </div>
+
+                            <div>
+                                <label for="financeNotes">Notes (optional)</label>
+                                <input type="text" id="financeNotes" placeholder="Notes">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save transaction</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h3>Transaction history</h3>
+
+                    <div class="table-toolbar">
+                        <input type="search" id="financeSearch" placeholder="Search transaction...">
+                        <select id="financeFilter">
+                            <option value="All">All transactions</option>
+                            <option value="Income">Income only</option>
+                            <option value="Expense">Expenses only</option>
+                        </select>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="financeTable"></tbody>
+                        </table>
+                    </div>
+                    <p id="financeEmptyMessage" class="empty-message hidden">
+                        No transactions found. Add your first income or expense.
+                    </p>
+                </div>
+
+                <div class="panel">
+                    <h3>Current month report</h3>
+                    <p class="report-line">Monthly income <strong id="monthlyIncome">₹0</strong></p>
+                    <p class="report-line">Monthly expenses <strong id="monthlyExpenses">₹0</strong></p>
+                    <p class="report-line">Monthly profit <strong id="monthlyProfit">₹0</strong></p>
+                </div>
+            </section>
+
+            <!-- ============ REPORTS & ANALYSIS ============ -->
+            <section id="reportsSection" class="content-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <h2>Reports &amp; Analysis</h2>
+                        <p>Monthly performance, PDF reports and data exports.</p>
+                    </div>
+                    <div class="month-picker">
+                        <label for="reportMonth">Month</label>
+                        <input type="month" id="reportMonth">
+                    </div>
+                </div>
+
+                <h3 class="block-title">Analysis for <span id="anMonthTitle"></span></h3>
+
+                <div class="stats-grid six">
+                    <div class="stat-card">
+                        <p>Sales (before GST)</p>
+                        <h3 id="anSales">₹0</h3>
+                        <div id="anSalesTrend"></div>
+                    </div>
+                    <div class="stat-card">
+                        <p>Expenses</p>
+                        <h3 id="anExpenses">₹0</h3>
+                        <div id="anExpensesTrend"></div>
+                    </div>
+                    <div class="stat-card">
+                        <p>Net profit</p>
+                        <h3 id="anProfit">₹0</h3>
+                        <div id="anProfitTrend"></div>
+                    </div>
+                    <div class="stat-card">
+                        <p>GST collected</p>
+                        <h3 id="anGst">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Invoices issued</p>
+                        <h3 id="anInvoices">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>New customers</p>
+                        <h3 id="anNewCustomers">0</h3>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3 id="trendTitle">Income and expenses, last 12 months</h3>
+                        <div class="legend">
+                            <span><i class="dot dot-income"></i>Income</span>
+                            <span><i class="dot dot-expense"></i>Expenses</span>
+                        </div>
+                    </div>
+                    <div id="trendChart" class="chart"></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="panel">
+                        <h3>Top customers</h3>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>Customer</th><th class="num">Sales</th></tr></thead>
+                                <tbody id="anTopCustomers"></tbody>
+                            </table>
+                        </div>
+                        <p id="anTopCustomersEmpty" class="empty-message hidden">No paid sales this month.</p>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Top products</h3>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Sales</th></tr></thead>
+                                <tbody id="anTopProducts"></tbody>
+                            </table>
+                        </div>
+                        <p id="anTopProductsEmpty" class="empty-message hidden">No paid sales this month.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="panel">
+                        <h3>Expenses by category</h3>
+                        <div id="anExpenseBars"></div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Outstanding right now</h3>
+                        <div id="anOutstanding"></div>
+                    </div>
+                </div>
+
+                <div class="panel no-print">
+                    <h3>Download PDF reports</h3>
+                    <p class="muted">Monthly, sales and finance reports use the month selected above.
+                        PDFs support English letters and numbers. For Hindi or other languages use Print and choose "Save as PDF".</p>
+                    <div class="form-actions">
+                        <button type="button" class="primary-btn" data-pdf="monthly">Monthly report</button>
+                        <button type="button" class="primary-btn" data-pdf="sales">Sales &amp; invoices</button>
+                        <button type="button" class="primary-btn" data-pdf="purchases">Purchases</button>
+                        <button type="button" class="primary-btn" data-pdf="finance">Finance statement</button>
+                        <button type="button" class="primary-btn" data-pdf="inventory">Inventory</button>
+                        <button type="button" class="primary-btn" data-pdf="payroll">Employees &amp; payroll</button>
+                        <button type="button" class="cancel-btn" id="printReportBtn">Print this page</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Business summary (all time)</h3>
+                    <p class="report-line">Total customers <strong id="repCustomers">0</strong></p>
+                    <p class="report-line">Total orders <strong id="repOrders">0</strong></p>
+                    <p class="report-line">Paid sales <strong id="repSales">₹0</strong></p>
+                    <p class="report-line">Pending payments <strong id="repPending">₹0</strong></p>
+                    <p class="report-line">Total employees <strong id="repEmployees">0</strong></p>
+                    <p class="report-line">Monthly payroll <strong id="repPayroll">₹0</strong></p>
+                    <p class="report-line">Net profit (finance) <strong id="repProfit">₹0</strong></p>
+                    <p class="report-line">Paid invoices <strong id="repInvoicePaid">₹0</strong></p>
+                    <p class="report-line">Unpaid invoices <strong id="repInvoiceUnpaid">₹0</strong></p>
+                    <p class="report-line">Products in inventory <strong id="repProducts">0</strong></p>
+                    <p class="report-line">Stock value (at cost) <strong id="repStockValue">₹0</strong></p>
+                </div>
+
+                <div class="panel no-print">
+                    <h3>Export data (CSV)</h3>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" data-export="customers">Customers</button>
+                        <button type="button" class="cancel-btn" data-export="orders">Orders</button>
+                        <button type="button" class="cancel-btn" data-export="employees">Employees</button>
+                        <button type="button" class="cancel-btn" data-export="finance">Finance</button>
+                        <button type="button" class="cancel-btn" data-export="products">Products</button>
+                        <button type="button" class="cancel-btn" data-export="invoices">Invoices</button>
+                        <button type="button" class="cancel-btn" data-export="purchases">Purchases</button>
+                        <button type="button" class="cancel-btn" data-export="suppliers">Suppliers</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ SETTINGS ============ -->
+            <section id="settingsSection" class="content-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <h2>Settings</h2>
+                        <p>Update your profile and manage workspace data.</p>
+                    </div>
+                </div>
+
+                <div class="panel form-panel">
+                    <h3>Profile</h3>
+                    <form id="settingsForm">
+                        <div class="form-grid">
+                            <div>
+                                <label for="settingsName">Full name</label>
+                                <input type="text" id="settingsName" required>
+                            </div>
+                            <div>
+                                <label for="settingsBusiness">Business name</label>
+                                <input type="text" id="settingsBusiness" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save changes</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel form-panel">
+                    <h3>Business details for invoices</h3>
+                    <p class="muted">These appear on every new invoice. If you add your state, invoices split GST into CGST + SGST (same state) or IGST (other state).</p>
+                    <form id="bizForm">
+                        <div class="form-grid">
+                            <div>
+                                <label for="bizGstin">Your GSTIN (optional)</label>
+                                <input type="text" id="bizGstin" maxlength="15" placeholder="27ABCDE1234F1Z5">
+                            </div>
+                            <div>
+                                <label for="bizPhone">Business phone</label>
+                                <input type="tel" id="bizPhone">
+                            </div>
+                            <div>
+                                <label for="bizState">Your state</label>
+                                <select id="bizState"></select>
+                            </div>
+                            <div class="full-width">
+                                <label for="bizAddress">Business address</label>
+                                <textarea id="bizAddress" placeholder="Shop or office address"></textarea>
+                            </div>
+                            <div class="full-width">
+                                <label for="bizPayment">Payment details shown on invoices (optional)</label>
+                                <textarea id="bizPayment" placeholder="Bank name, account number, IFSC, UPI ID"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save business details</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel form-panel">
+                    <h3>Change password</h3>
+                    <form id="settingsPwForm">
+                        <div class="form-grid">
+                            <div>
+                                <label for="settingsCurrentPw">Current password</label>
+                                <input type="password" id="settingsCurrentPw" autocomplete="current-password" required>
+                            </div>
+                            <div>
+                                <label for="settingsNewPw">New password (min. 8 characters)</label>
+                                <input type="password" id="settingsNewPw" minlength="8" autocomplete="new-password" required>
+                            </div>
+                            <div>
+                                <label for="settingsConfirmPw">Confirm new password</label>
+                                <input type="password" id="settingsConfirmPw" minlength="8" autocomplete="new-password" required>
+                            </div>
+                        </div>
+                        <p id="settingsPwMessage" class="form-message" role="alert"></p>
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Update password</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <h3>Backup</h3>
+                    <p class="muted">Download all your business data as a file you can keep safe.</p>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" id="exportBackupBtn">Download backup (JSON)</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Danger zone</h3>
+                    <p class="muted">Deletes all customers, orders, employees and finance records of this workspace.</p>
+                    <div class="form-actions">
+                        <button type="button" class="danger-btn" id="clearDataBtn">Delete all workspace data</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Delete my account</h3>
+                    <p class="muted">Permanently deletes your account and all your business data. Payment records are kept as required for accounting (see the Privacy Policy).</p>
+                    <form id="deleteAccountForm">
+                        <label for="deleteAccountPw">Type your password to confirm</label>
+                        <input type="password" id="deleteAccountPw" autocomplete="current-password" required>
+                        <p id="deleteAccountMessage" class="form-message" role="alert"></p>
+                        <div class="form-actions">
+                            <button type="submit" class="danger-btn">Delete my account</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ============ PURCHASES & SUPPLIERS ============ -->
+            <section id="purchasesSection" class="content-section hidden">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Purchases &amp; Suppliers</h2>
+                        <p>Record stock you buy, track what you owe suppliers.</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="addPurchaseBtn">+ New purchase</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Purchases</p>
+                        <h3 id="totalPurchases">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Paid to suppliers</p>
+                        <h3 id="purchasePaid">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>You still owe</p>
+                        <h3 id="purchasePayable">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Suppliers</p>
+                        <h3 id="supplierCount">0</h3>
+                    </div>
+                </div>
+
+                <div id="purchaseFormBox" class="panel form-panel hidden">
+                    <h3>New purchase</h3>
+
+                    <form id="purchaseForm">
+                        <div class="form-grid">
+                            <div>
+                                <label for="purchaseSupplier">Supplier *</label>
+                                <select id="purchaseSupplier" required></select>
+                            </div>
+                            <div>
+                                <label for="purchaseDate">Purchase date *</label>
+                                <input type="date" id="purchaseDate" required>
+                            </div>
+                            <div>
+                                <label for="purchaseStatus">Payment status</label>
+                                <select id="purchaseStatus">
+                                    <option value="Unpaid">Unpaid (pay later)</option>
+                                    <option value="Paid">Paid</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label>Items bought *</label>
+                        <div id="purchaseItems"></div>
+                        <button type="button" class="cancel-btn" id="addPurchaseItemBtn">+ Add item</button>
+
+                        <div class="form-grid">
+                            <div class="full-width">
+                                <label for="purchaseNotes">Notes</label>
+                                <textarea id="purchaseNotes" placeholder="Bill number or other details"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="invoice-totals">
+                            <div class="total-preview">
+                                <span>Purchase total</span>
+                                <strong id="purchaseTotalPreview">₹0.00</strong>
+                            </div>
+                        </div>
+
+                        <p class="muted">Saving adds the quantity to your inventory stock and updates the product's cost price. A paid purchase is added to Finance as an expense.</p>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save purchase</button>
+                            <button type="button" class="cancel-btn" id="cancelPurchaseBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="table-toolbar">
+                        <input type="search" id="purchaseSearch" placeholder="Search purchase or supplier...">
+                        <select id="purchaseFilter">
+                            <option value="All">All purchases</option>
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Purchase</th>
+                                    <th>Supplier</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchaseTableBody"></tbody>
+                        </table>
+                    </div>
+                    <p id="purchaseEmptyMessage" class="empty-message hidden">No purchases found. Record your first purchase.</p>
+                </div>
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Suppliers</h2>
+                        <p>People and companies you buy from.</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="addSupplierBtn">+ Add supplier</button>
+                </div>
+
+                <div id="supplierFormBox" class="panel form-panel hidden">
+                    <h3 id="supplierFormTitle">Add supplier</h3>
+
+                    <form id="supplierForm">
+                        <input type="hidden" id="supplierId">
+                        <div class="form-grid">
+                            <div>
+                                <label for="supplierName">Supplier name *</label>
+                                <input type="text" id="supplierName" required>
+                            </div>
+                            <div>
+                                <label for="supplierPhone">Phone</label>
+                                <input type="tel" id="supplierPhone">
+                            </div>
+                            <div>
+                                <label for="supplierEmail">Email</label>
+                                <input type="email" id="supplierEmail">
+                            </div>
+                            <div>
+                                <label for="supplierGstin">GSTIN</label>
+                                <input type="text" id="supplierGstin" maxlength="15">
+                            </div>
+                            <div class="full-width">
+                                <label for="supplierAddress">Address</label>
+                                <textarea id="supplierAddress"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save supplier</button>
+                            <button type="button" class="cancel-btn" id="cancelSupplierBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Purchases</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supplierTableBody"></tbody>
+                        </table>
+                    </div>
+                    <p id="supplierEmptyMessage" class="empty-message hidden">No suppliers yet. Add your first supplier.</p>
+                </div>
+            </section>
+
+            <!-- ============ INVENTORY ============ -->
+            <section id="inventorySection" class="content-section hidden">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Inventory Management</h2>
+                        <p>Track products, stock levels and reorder alerts.</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="addProductBtn">+ Add product</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total products</p>
+                        <h3 id="totalProducts">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Stock value (at cost)</p>
+                        <h3 id="stockValue">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Low stock</p>
+                        <h3 id="lowStockCount">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Out of stock</p>
+                        <h3 id="outOfStockCount">0</h3>
+                    </div>
+                </div>
+
+                <div id="productFormBox" class="panel form-panel hidden">
+                    <h3 id="productFormTitle">Add product</h3>
+
+                    <form id="productForm">
+                        <input type="hidden" id="productId">
+
+                        <div class="form-grid">
+                            <div>
+                                <label for="productName">Product name *</label>
+                                <input type="text" id="productName" placeholder="Product name" required>
+                            </div>
+                            <div>
+                                <label for="productSku">SKU / code</label>
+                                <input type="text" id="productSku" placeholder="Optional unique code">
+                            </div>
+                            <div>
+                                <label for="productCategory">Category</label>
+                                <input type="text" id="productCategory" placeholder="e.g. Electronics">
+                            </div>
+                            <div>
+                                <label for="productHsn">HSN / SAC code</label>
+                                <input type="text" id="productHsn" maxlength="8" placeholder="Shown on invoices">
+                            </div>
+                            <div>
+                                <label for="productCost">Cost price (₹) *</label>
+                                <input type="number" id="productCost" min="0" step="0.01" placeholder="What you pay" required>
+                            </div>
+                            <div>
+                                <label for="productPrice">Selling price (₹) *</label>
+                                <input type="number" id="productPrice" min="0.01" step="0.01" placeholder="What customer pays" required>
+                            </div>
+                            <div>
+                                <label for="productStock">Stock quantity *</label>
+                                <input type="number" id="productStock" min="0" step="1" value="0" required>
+                            </div>
+                            <div>
+                                <label for="productReorder">Low stock alert at *</label>
+                                <input type="number" id="productReorder" min="0" step="1" value="5" required>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save product</button>
+                            <button type="button" class="cancel-btn" id="cancelProductBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="table-toolbar">
+                        <input type="search" id="productSearch" placeholder="Search name, SKU or category...">
+                        <select id="productFilter">
+                            <option value="All">All products</option>
+                            <option value="In stock">In stock</option>
+                            <option value="Low stock">Low stock</option>
+                            <option value="Out of stock">Out of stock</option>
+                        </select>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>SKU</th>
+                                    <th>Category</th>
+                                    <th>Cost</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <p id="productEmptyMessage" class="empty-message hidden">
+                        No products found. Add your first product.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ============ BILLING & INVOICES ============ -->
+            <section id="billingSection" class="content-section hidden">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Billing &amp; Invoices</h2>
+                        <p>Create GST invoices, track payments and print bills.</p>
+                    </div>
+                    <button type="button" class="primary-btn" id="addInvoiceBtn">+ Create invoice</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Total invoices</p>
+                        <h3 id="totalInvoices">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Paid amount</p>
+                        <h3 id="invoicePaidAmount">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Unpaid amount</p>
+                        <h3 id="invoiceUnpaidAmount">₹0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Overdue invoices</p>
+                        <h3 id="overdueInvoices">0</h3>
+                    </div>
+                </div>
+
+                <div id="invoiceFormBox" class="panel form-panel hidden">
+                    <h3>Create new invoice</h3>
+
+                    <form id="invoiceForm">
+                        <div class="form-grid">
+                            <div>
+                                <label for="invoiceCustomer">Customer *</label>
+                                <select id="invoiceCustomer" required></select>
+                            </div>
+                            <div>
+                                <label for="invoiceState">Place of supply (state)</label>
+                                <select id="invoiceState"></select>
+                            </div>
+                            <div>
+                                <label for="invoiceDate">Invoice date *</label>
+                                <input type="date" id="invoiceDate" required>
+                            </div>
+                            <div>
+                                <label for="invoiceDue">Due date</label>
+                                <input type="date" id="invoiceDue">
+                            </div>
+                            <div>
+                                <label for="invoicePayment">Payment method</label>
+                                <select id="invoicePayment">
+                                    <option value="Cash">Cash</option>
+                                    <option value="UPI">UPI</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Bank transfer">Bank transfer</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="invoiceStatus">Payment status</label>
+                                <select id="invoiceStatus">
+                                    <option value="Unpaid">Unpaid</option>
+                                    <option value="Paid">Paid</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label>Items *</label>
+                        <div id="invoiceItems"></div>
+                        <button type="button" class="cancel-btn" id="addItemBtn">+ Add item</button>
+
+                        <div class="form-grid">
+                            <div>
+                                <label for="invoiceDiscount">Discount (₹)</label>
+                                <input type="number" id="invoiceDiscount" min="0" step="0.01" value="0">
+                            </div>
+                            <div>
+                                <label for="invoiceTax">GST rate</label>
+                                <select id="invoiceTax">
+                                    <option value="0">0% (no GST)</option>
+                                    <option value="5">5%</option>
+                                    <option value="12">12%</option>
+                                    <option value="18" selected>18%</option>
+                                    <option value="28">28%</option>
+                                </select>
+                            </div>
+                            <div class="full-width">
+                                <label for="invoiceNotes">Notes</label>
+                                <textarea id="invoiceNotes" placeholder="Payment terms or thank-you note"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="invoice-totals">
+                            <p class="report-line">Subtotal <strong id="invoiceSubtotal">₹0.00</strong></p>
+                            <p class="report-line">Discount <strong id="invoiceDiscountPreview">₹0.00</strong></p>
+                            <p class="report-line"><span id="invoiceTaxLabel">GST</span> <strong id="invoiceTaxAmount">₹0.00</strong></p>
+                            <div class="total-preview">
+                                <span>Grand total</span>
+                                <strong id="invoiceGrand">₹0.00</strong>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-btn">Save invoice</button>
+                            <button type="button" class="cancel-btn" id="cancelInvoiceBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="table-toolbar">
+                        <input type="search" id="invoiceSearch" placeholder="Search invoice or customer...">
+                        <select id="invoiceFilter">
+                            <option value="All">All invoices</option>
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Overdue">Overdue</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Due</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoiceTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <p id="invoiceEmptyMessage" class="empty-message hidden">
+                        No invoices found. Create your first invoice.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ============ SUBSCRIPTION ============ -->
+            <section id="subscriptionSection" class="content-section hidden">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Subscription</h2>
+                        <p>Your plan, usage and payment history.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p>Current plan</p>
+                        <h3 id="subPlanName">-</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Status</p>
+                        <h3 id="subStatus">-</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Valid until</p>
+                        <h3 id="subExpires">-</h3>
+                    </div>
+                    <div class="stat-card">
+                        <p>Days left</p>
+                        <h3 id="subDaysLeft">0</h3>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Plan usage</h3>
+                    <p class="report-line">Customers <strong id="usageCustomers">0</strong></p>
+                    <p class="report-line">Employees <strong id="usageEmployees">0</strong></p>
+                    <p class="report-line">AI Assistant <strong id="usageAi">-</strong></p>
+                </div>
+
+                <div id="checkoutBox" class="panel form-panel hidden">
+                    <h3 id="checkoutTitle">Checkout</h3>
+                    <p class="muted" id="checkoutNote"></p>
+                    <p class="report-line">Plan <strong id="checkoutPlan">-</strong></p>
+                    <p class="report-line">Amount <strong id="checkoutAmount">-</strong></p>
+                    <p class="report-line">Access period <strong id="checkoutPeriod">-</strong></p>
+
+                    <div class="form-actions">
+                        <button type="button" class="primary-btn" id="confirmPaymentBtn">Pay now</button>
+                        <button type="button" class="cancel-btn" id="cancelCheckoutBtn">Cancel</button>
+                    </div>
+                </div>
+
+                <h3 class="block-title">Choose a plan</h3>
+                <div id="planCards" class="plans-grid"></div>
+
+                <div class="panel">
+                    <h3>Payment history</h3>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Payment ID</th>
+                                    <th>Date</th>
+                                    <th>Plan</th>
+                                    <th>Period</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentTableBody"></tbody>
+                        </table>
+                    </div>
+                    <p id="paymentEmptyMessage" class="empty-message hidden">No payments yet. Your free trial needs no payment.</p>
+                </div>
+            </section>
+
+            <!-- ============ OTHER MODULES ============ -->
+            <section id="otherSection" class="content-section hidden">
+                <div class="panel section-panel">
+                    <h2 id="sectionHeading">Coming soon</h2>
+                    <p id="sectionDescription">This module is under development.</p>
+                    <p class="coming-soon">ROE AI development</p>
+                </div>
+            </section>
+
+            <footer>© 2026 ROE AI. All rights reserved. <span class="footer-links inline"><a href="/terms" target="_blank" rel="noopener">Terms</a><a href="/privacy" target="_blank" rel="noopener">Privacy</a><a href="/refund" target="_blank" rel="noopener">Refunds</a><a href="/contact" target="_blank" rel="noopener">Contact</a></span></footer>
+        </main>
+    </div>
+
+    <!-- ================= ADMIN PANEL ================= -->
+    <div id="adminPage" class="admin-layout hidden">
+
+        <header class="admin-top">
+            <h2 class="brand">ROE <span>AI</span><small>Admin panel</small></h2>
+            <div class="admin-tools">
+                <span id="adminEmail"></span>
+                <button type="button" class="cancel-btn" id="adminLogoutBtn">Log out</button>
+            </div>
+        </header>
+
+        <main class="admin-main">
+
+            <div id="adminPwWarning" class="banner danger hidden">
+                <span>You are still using the default admin password. Change it below before sharing this app.</span>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p>Total accounts</p>
+                    <h3 id="adminTotalUsers">0</h3>
+                </div>
+                <div class="stat-card">
+                    <p>Paid subscribers</p>
+                    <h3 id="adminPaidUsers">0</h3>
+                </div>
+                <div class="stat-card">
+                    <p>On free trial</p>
+                    <h3 id="adminTrialUsers">0</h3>
+                </div>
+                <div class="stat-card">
+                    <p>Expired</p>
+                    <h3 id="adminExpiredUsers">0</h3>
+                </div>
+                <div class="stat-card">
+                    <p>Revenue this month</p>
+                    <h3 id="adminMonthRevenue">₹0</h3>
+                </div>
+                <div class="stat-card">
+                    <p>Total revenue</p>
+                    <h3 id="adminTotalRevenue">₹0</h3>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Accounts</h3>
+                <div class="table-toolbar">
+                    <input type="search" id="adminSearch" placeholder="Search business, owner or email...">
+                    <select id="adminFilter">
+                        <option value="All">All accounts</option>
+                        <option value="Trial">Free trial</option>
+                        <option value="Active">Active</option>
+                        <option value="Expired">Expired</option>
+                        <option value="Suspended">Suspended</option>
+                    </select>
+                </div>
+
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Business</th>
+                                <th>Email</th>
+                                <th>Joined</th>
+                                <th>Plan</th>
+                                <th>Status</th>
+                                <th>Expires</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUserTable"></tbody>
+                    </table>
+                </div>
+                <p id="adminUserEmpty" class="empty-message hidden">No accounts found.</p>
+            </div>
+
+            <div class="panel">
+                <h3>All payments</h3>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Business</th>
+                                <th>Plan</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Period</th>
+                                <th>ID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminPaymentTable"></tbody>
+                    </table>
+                </div>
+                <p id="adminPaymentEmpty" class="empty-message hidden">No payments recorded yet.</p>
+            </div>
+
+            <div class="panel form-panel">
+                <h3>Change admin password</h3>
+                <form id="adminPwForm">
+                    <div class="form-grid">
+                        <div>
+                            <label for="adminCurrentPw">Current password</label>
+                            <input type="password" id="adminCurrentPw" autocomplete="current-password" required>
+                        </div>
+                        <div>
+                            <label for="adminNewPw">New password (min. 8 characters)</label>
+                            <input type="password" id="adminNewPw" minlength="8" autocomplete="new-password" required>
+                        </div>
+                        <div>
+                            <label for="adminConfirmPw">Confirm new password</label>
+                            <input type="password" id="adminConfirmPw" minlength="8" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <p id="adminPwMessage" class="form-message" role="alert"></p>
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn">Update password</button>
+                    </div>
+                </form>
+            </div>
+
+            <footer>© 2026 ROE AI. Admin panel.</footer>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
