@@ -1169,8 +1169,8 @@ const LEGAL_ROUTES = {
     "/terms": "/legal/terms.html",
     "/privacy": "/legal/privacy.html",
     "/refund": "/legal/refund.html",
-    "/contact": "/legal/contact.html"
-    "/about": "/legal/about.html",
+    "/contact": "/legal/contact.html",
+    "/about": "/legal/about.html"
 };
 
 function serveStatic(req, res) {
