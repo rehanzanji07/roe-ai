@@ -1170,6 +1170,7 @@ const LEGAL_ROUTES = {
     "/privacy": "/legal/privacy.html",
     "/refund": "/legal/refund.html",
     "/contact": "/legal/contact.html"
+    "/about": "/legal/about.html",
 };
 
 function serveStatic(req, res) {
