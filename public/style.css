@@ -804,3 +804,24 @@ th.num, td.num { text-align: right; }
 @media (max-width: 900px) {
     .item-row, .item-row.has-hsn { grid-template-columns: 1fr 1fr; }
 }
+.content-section {
+    padding: 70px 24px;
+    max-width: 1100px;
+    margin: auto;
+    scroll-margin-top: 100px;
+}
+
+.content-section h2 {
+    font-size: 30px;
+    margin-bottom: 20px;
+}
+
+.content-section p {
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
