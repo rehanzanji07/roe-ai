@@ -13,6 +13,7 @@ const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let data = null;
 
+
 const SECTIONS = {
     dashboard: { title: "Dashboard", sub: "Overview of your business." },
     ai: { title: "AI Assistant", sub: "Ask questions about your business." },
@@ -25,7 +26,13 @@ const SECTIONS = {
     inventory: { title: "Inventory", sub: "Manage products and stock levels." },
     reports: { title: "Reports", sub: "Business summary and exports." },
     subscription: { title: "Subscription", sub: "Your plan, usage and payment history." },
-    settings: { title: "Settings", sub: "Profile and workspace settings." }
+    settings: { title: "Settings", sub: "Profile and workspace settings." },
+
+    about: { title: "About ROE AI", sub: "Learn about our platform." },
+    terms: { title: "Terms & Conditions", sub: "Read our service terms." },
+    privacy: { title: "Privacy Policy", sub: "How we protect your information." },
+    refund: { title: "Refund Policy", sub: "Refunds and cancellations." },
+    contact: { title: "Contact Us", sub: "Get in touch with our team." }
 };
 
 function esc(value) {
